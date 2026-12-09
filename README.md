@@ -3,14 +3,14 @@
 </p>
 
 <p align="center">
-  <strong>Confidential asset servicing for tokenized stocks on Robinhood Chain.</strong><br>
+  <strong>Confidential asset servicing for tokenized stocks on Elysium.</strong><br>
   Private notes · Rights bundles · Atomic settlement · Provable NAV
 </p>
 
 <p align="center">
   <a href="https://github.com/CordonElysium/Cordon/actions/workflows/ci.yml"><img src="https://github.com/CordonElysium/Cordon/actions/workflows/ci.yml/badge.svg?branch=main" alt="CI"></a>
   <a href="LICENSE"><img src="https://img.shields.io/badge/license-MIT-blue.svg" alt="License: MIT"></a>
-  <img src="https://img.shields.io/badge/network-Robinhood%20Chain-green.svg" alt="Network: Robinhood Chain">
+  <img src="https://img.shields.io/badge/network-Elysium%20%C2%B7%20HyperEVM-green.svg" alt="Network: Elysium on HyperEVM">
   <img src="https://img.shields.io/badge/proofs-Noir%20%2B%20UltraHonk-black.svg" alt="Proofs: Noir + UltraHonk">
 </p>
 
@@ -18,8 +18,10 @@
 
 ## Overview
 
-Cordon is a privacy pool for tokenized stocks (Robinhood Stock Tokens, ERC-8056) on
-Robinhood Chain. Holders keep Stock Tokens as **private notes** in a single shielded pool.
+Cordon is a privacy pool for tokenized stocks on Elysium, the Kinetiq chain that settles
+on HyperEVM. xStocks (NVDA, MU, SK hynix) list through an ERC-8056 wrapper whose dividend
+multiplier and price are relayed from HyperEVM (`contracts/src/elysium/`). Holders keep
+their stock tokens as **private notes** in a single shielded pool.
 A note can be split into separate claims, sent privately, pledged, traded atomically
 against other assets, used to attest a vault's net asset value, and withdrawn; a free
 (unencumbered, unbundled) note can be withdrawn at any time.
@@ -28,10 +30,11 @@ Every note spend carries a zero-knowledge proof (Noir circuits, UltraHonk) that 
 verified on-chain. The pool itself is immutable and has no owner, and withdrawals can never
 be paused.
 
-> **Status:** live on **Robinhood Chain mainnet (4663)** at
-> [usecordon.tech](https://usecordon.tech). The contracts are owned by a 2-of-3 Safe through
-> a 24-hour timelock. NAV vaults are off and $CRDN is not launched. Not audited by a third
-> party; see [Security](#security).
+> **Status:** the Elysium (99901) deployment is built and tested but **not deployed yet**.
+> The same contracts are live on Robinhood Chain mainnet (4663) at
+> [usecordon.tech](https://usecordon.tech), owned by a 2-of-3 Safe through a 24-hour
+> timelock (addresses [below](#deployed-addresses)). NAV vaults are off and $CRDN is not
+> launched. Not audited by a third party; see [Security](#security).
 
 ## Features
 
@@ -54,7 +57,7 @@ flowchart LR
     APP[Dashboard<br/>TanStack Start]
     SDK[SDK<br/>note model · Merkle tree · WASM prover]
   end
-  subgraph Chain[Robinhood Chain]
+  subgraph Chain[Elysium]
     POOL[CordonPool<br/>immutable]
     ENG[Engines<br/>Bundle · DvP · Encumbrance]
     GOV[Governance<br/>Control · AssetGate · Oracle · NAV<br/>24h timelock]
@@ -163,7 +166,8 @@ CI (`.github/workflows/ci.yml`) runs on every push:
   circuits are exactly what the pinned toolchain produces, and `forge test` with real
   proofs, fuzzing and stateful invariant suites
 - **Symbolic checks:** Halmos properties on oracle scaling, the fee split and index math
-- **Fork tests:** against Robinhood Chain mainnet (real Stock Token and Chainlink feed)
+- **Fork tests:** against HyperEVM and Elysium (real xStock, wrapped vault and bridge Inbox)
+  and against the live Robinhood Chain deployment
 - **Static analysis and secrets:** Slither, Semgrep and gitleaks
 
 ## Deployment
@@ -175,12 +179,16 @@ CI (`.github/workflows/ci.yml`) runs on every push:
 - **Database and workers:** `npx supabase db push` and `npx supabase functions deploy`.
   Fill in the project URL and anon key placeholders in
   `supabase/migrations/20261001000000_wiring.sql` first.
+- **Elysium xStocks:** `contracts/script/ElysiumXStocks.s.sol` deploys one relay per xStock on
+  HyperEVM and its wrapper and price feed on Elysium, binds them and writes the listing
+  batch; the `elysium-relay` worker keeps prices and multipliers in sync.
 - **App:** deployed on Vercel; the deployment manifest is passed through the
   `VITE_CORDON_DEPLOYMENT` / `CORDON_DEPLOYMENT` environment variables.
 
 ### Deployed addresses
 
-Robinhood Chain mainnet (chain ID 4663). Manifests:
+Elysium addresses will be listed here once deployed. Live today on Robinhood Chain
+mainnet (chain ID 4663). Manifests:
 [`packages/shared/deployments/4663.json`](packages/shared/deployments/4663.json) (core) and
 [`4663.listing.json`](packages/shared/deployments/4663.listing.json) (the 35 `PerShareFeed`
 adapters and the listing batch). Every contract (the 46 core deployments, including the
