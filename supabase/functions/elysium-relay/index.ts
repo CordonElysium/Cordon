@@ -14,7 +14,7 @@ import {
   type Address,
 } from "npm:viem@2.56.9";
 import { nonceManager, privateKeyToAccount } from "npm:viem@2.56.9/accounts";
-import { chain, need, publicClient, serveWorker } from "../_shared/env.ts";
+import { chain, db, need, publicClient, serveWorker } from "../_shared/env.ts";
 
 export const relayAbi = parseAbi([
   "function xStock() view returns (address)",
@@ -39,6 +39,9 @@ export const inboxAbi = parseAbi([
 
 /** Elysium gas for the receiving call: MirrorXStock.sync writes 4 slots, MirrorFeed.push 2. */
 export const GAS_LIMIT = 200_000n;
+/** Most one ticket may cost (0.01 HYPE; a normal one is well under 0.0001). A fee spike
+ *  above it fails that push instead of draining the key. */
+export const MAX_TICKET_VALUE = 10n ** 16n;
 /** Calldata length of the delivered call: selector + 4 words (sync) or 2 words (push). */
 const SYNC_LEN = 4n + 4n * 32n;
 const PUSH_LEN = 4n + 2n * 32n;
@@ -110,12 +113,14 @@ export async function run(
           functionName: "calculateRetryableSubmissionFee",
           args: [len, baseFee],
         })) as bigint;
+        const value = sub + GAS_LIMIT * maxFeePerGas;
+        if (value > MAX_TICKET_VALUE) throw new Error(`ticket fee ${value} wei above cap`);
         const tx = await wallet.writeContract({
           address: relay,
           abi: relayAbi,
           functionName: push === "price" ? "pushPrice" : "pushMultiplier",
           args: [sub, GAS_LIMIT, maxFeePerGas],
-          value: sub + GAS_LIMIT * maxFeePerGas,
+          value,
         });
         sent.push({ symbol, push, tx });
       };
@@ -128,7 +133,13 @@ export async function run(
       if (await mirrorBehind(elysium, stock, await schedule(hyper, xStock, now)))
         await send("multiplier", SYNC_LEN);
     } catch (e) {
-      failed.push({ symbol, error: String(e).slice(0, 300) });
+      // RPC URLs can carry API keys: keep them out of logs and the response.
+      failed.push({
+        symbol,
+        error: String(e)
+          .replace(/https?:\/\/\S+/g, "<url>")
+          .slice(0, 300),
+      });
     }
   }
   if (failed.length) console.error("elysium-relay failures", failed);
@@ -139,6 +150,14 @@ serveWorker(async () => {
   const raw = Deno.env.get("ELYSIUM_RELAYS");
   if (!raw) return { skipped: "ELYSIUM_RELAYS unset" };
   if (chain.id !== 99901) return { skipped: `deployment is chain ${chain.id}, not Elysium` };
+  // Workers are reachable with the public anon key and every run spends HYPE: one run per
+  // cron window, whoever calls.
+  const { data: allowed, error } = await db().rpc("rate_take", {
+    key: "worker:elysium-relay",
+    max_count: 1,
+    window_seconds: 540,
+  });
+  if (error || allowed !== true) return { skipped: "ran in the last 9 minutes" };
   const transport = http(need("HYPEREVM_RPC_URL"));
   const hyperChain = {
     id: 999,

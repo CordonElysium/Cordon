@@ -1,5 +1,5 @@
 import { callServed, eq, served } from "../_shared/fakes.ts";
-import { GAS_LIMIT, mirrorBehind, run, schedule } from "./index.ts";
+import { GAS_LIMIT, MAX_TICKET_VALUE, mirrorBehind, run, schedule } from "./index.ts";
 
 const handler = served.at(-1)!;
 const NOW = 1_800_000_000n;
@@ -120,6 +120,17 @@ Deno.test("one failing asset does not stop the others", async () => {
   );
   eq(r.failed.length, 1);
   eq(r.failed[0].symbol, "BAD");
+});
+
+Deno.test("a ticket above the fee cap is not sent", async () => {
+  const pricey = {
+    getGasPrice: async () => MAX_TICKET_VALUE,
+    readContract: elysium(1n, 2n, 2n, 0n).readContract,
+  };
+  const w = wallet();
+  const r = await run(relays, hyperEvm(2n, 2n, 0n) as never, pricey as never, w as never, NOW);
+  eq(w.calls.length, 0);
+  eq(r.failed.length, 1);
 });
 
 Deno.test("does nothing when not configured", async () => {
