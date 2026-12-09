@@ -4,7 +4,7 @@ import {env} from '@/lib/env';
 
 import {Brand,SocialLinks} from '@/components/cordon/shared';
 type Section={id:string;title:string;group?:string;body:string|string[];list?:string[];steps?:string[];table?:{head:string[];rows:string[][]};code?:string;note?:string;links?:{href:string;label:string}[]};
-const REPO='https://github.com/CordonRh/Cordon';
+const REPO='https://github.com/CordonElysium/Cordon';
 // Protocol contracts only; operator wallets stay out of the docs.
 const CONTRACTS:[string,string,string][]=[['CordonPool','pool','Notes, nullifiers, deposits, withdrawals'],['BundleVerifier','bundleVerifier','Bundle, unbundle, income'],['EncumbranceRegistry','encumbranceRegistry','Lockups, pledges, liens'],['DvPSettler','dvpSettler','Atomic settlement'],['ActionEngine','actionEngine','Income index'],['AssetGate','assetGate','Asset listings'],['PriceOracle','priceOracle','Chainlink price feeds'],['NavAttestor','navAttestor','NAV attestations'],['SolvencyVerifier','solvencyVerifier','Solvency attestations'],['ScreeningGate','screeningGate','Deposit screening'],['CordonControl','control','Roles and engines'],['TimelockController','timelock','24-hour governance delay'],['Governance Safe','safe','2-of-3 multisig']];
 const deployed=(()=>{try{return env.deployment?JSON.parse(env.deployment) as Record<string,unknown>:null}catch{return null}})();

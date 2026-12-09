@@ -14,7 +14,7 @@ export const footerMock = {
       {
         "label": "gh",
         "name": "GitHub",
-        "href": "https://github.com/CordonRh/Cordon"
+        "href": "https://github.com/CordonElysium/Cordon"
       },
       {
         "label": "tg",

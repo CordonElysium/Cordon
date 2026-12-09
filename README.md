@@ -8,7 +8,7 @@
 </p>
 
 <p align="center">
-  <a href="https://github.com/CordonRh/Cordon/actions/workflows/ci.yml"><img src="https://github.com/CordonRh/Cordon/actions/workflows/ci.yml/badge.svg?branch=main" alt="CI"></a>
+  <a href="https://github.com/CordonElysium/Cordon/actions/workflows/ci.yml"><img src="https://github.com/CordonElysium/Cordon/actions/workflows/ci.yml/badge.svg?branch=main" alt="CI"></a>
   <a href="LICENSE"><img src="https://img.shields.io/badge/license-MIT-blue.svg" alt="License: MIT"></a>
   <img src="https://img.shields.io/badge/network-Robinhood%20Chain-green.svg" alt="Network: Robinhood Chain">
   <img src="https://img.shields.io/badge/proofs-Noir%20%2B%20UltraHonk-black.svg" alt="Proofs: Noir + UltraHonk">
@@ -218,7 +218,7 @@ releases), all but the compiler's metadata hash, which depends on the build envi
   documented in [SECURITY.md](SECURITY.md).
 
 **Reporting a vulnerability:** please use GitHub's
-[private vulnerability reporting](https://github.com/CordonRh/Cordon/security/advisories/new)
+[private vulnerability reporting](https://github.com/CordonElysium/Cordon/security/advisories/new)
 rather than a public issue.
 
 ## Contributing
@@ -235,4 +235,4 @@ Please report security issues privately as described above.
 
 ## License
 
-[MIT](LICENSE) © CordonRh
+[MIT](LICENSE) © CordonElysium
