@@ -11,9 +11,8 @@ import {
   cordonPoolAbi,
   priceOracleAbi,
 } from "../_shared/abis.ts";
-import { type Client, type Db, db, deployment, publicClient, serveWorker } from "../_shared/env.ts";
+import { type Client, type Db, LOW_GAS, db, deployment, publicClient, serveWorker } from "../_shared/env.ts";
 
-const LOW_GAS = 2_000_000_000_000_000n; // 0.002 ETH
 const MAX_RANGE = 5_000n; // per run; a lagging monitor catches up over runs
 const timelockAbi = parseAbi([
   "event CallScheduled(bytes32 indexed id, uint256 indexed index, address target, uint256 value, bytes data, bytes32 predecessor, uint256 delay)",

@@ -68,7 +68,7 @@ import { getBlock, getPublicClient, readContract, sendTransaction, waitForTransa
 
 import { env } from "./env";
 import { trpc } from "./trpc";
-import { robinhood, signWithWallet, wagmiConfig } from "./wallet";
+import { network, signWithWallet, wagmiConfig } from "./wallet";
 
 type Deployment = {
   pool: Address;
@@ -166,7 +166,7 @@ async function treeWith(n: Note) {
 
 /** Chain time with a margin: engines reject proofs dated after the block that checks them. */
 async function chainNow() {
-  const b = await getBlock(wagmiConfig, { chainId: robinhood.id });
+  const b = await getBlock(wagmiConfig, { chainId: network.id });
   return b.timestamp - 30n;
 }
 
@@ -249,7 +249,7 @@ export async function deposit(asset: Address, raw: bigint): Promise<StoredNote> 
     abi: erc20Abi,
     functionName: "approve",
     args: [d.pool, raw],
-    chainId: robinhood.id,
+    chainId: network.id,
   });
   await waitForTransactionReceipt(wagmiConfig, { hash: approve });
   const hash = await writeContract(wagmiConfig, {
@@ -257,7 +257,7 @@ export async function deposit(asset: Address, raw: bigint): Promise<StoredNote> 
     abi: cordonPoolAbi,
     functionName: "deposit",
     args: [asset, raw, npk(note)],
-    chainId: robinhood.id,
+    chainId: network.id,
   });
   await waitForTransactionReceipt(wagmiConfig, { hash });
   return toStored(note, "pending");
@@ -863,7 +863,7 @@ export async function attestNav(p: { wallet: Address; notes: StoredNote[]; share
     abi: navAttestorAbi,
     functionName: "attest",
     args: [v.vaultId, { ...a, epoch: epoch } as never, prices as never, toHex(proof.proof)],
-    chainId: robinhood.id,
+    chainId: network.id,
   });
   await waitForTransactionReceipt(wagmiConfig, { hash });
   return { tx: hash, epoch: Number(epoch), navPerShare18: navPerShare };

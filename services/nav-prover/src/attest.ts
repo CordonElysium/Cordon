@@ -10,7 +10,7 @@
  * VAULT_SK, NAV_ATTESTOR, PRICE_ORACLE, SUPABASE_URL, SUPABASE_ANON_KEY, CIRCUITS_DIR.
  */
 import { initHasher, navArgs, navInputs, NoteTree, ownerPkOf, Prover, toHex, type Note } from "@cordon/sdk";
-import { navAttestorAbi, priceOracleAbi, robinhoodChain } from "@cordon/shared";
+import { navAttestorAbi, priceOracleAbi, cordonChain } from "@cordon/shared";
 import { readFile } from "node:fs/promises";
 import { join } from "node:path";
 import { createPublicClient, createWalletClient, http, type Address, type Hex } from "viem";
@@ -50,7 +50,7 @@ export async function fetchLeaves(supabase: string, anon: string) {
 
 /** The manager's chain clients: reads at `rpc`, signs attestations with `key`. */
 export const chainClients = (rpc: string, key: Hex) => {
-  const chain = robinhoodChain(rpc, Number(process.env.CHAIN_ID ?? 4663));
+  const chain = cordonChain(rpc, Number(process.env.CHAIN_ID ?? 4663));
   return {
     client: createPublicClient({ chain, transport: http(rpc) }),
     wallet: createWalletClient({ chain, account: privateKeyToAccount(key), transport: http(rpc) }),

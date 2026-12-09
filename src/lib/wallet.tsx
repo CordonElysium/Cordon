@@ -1,5 +1,5 @@
 "use client";
-import { robinhoodChain } from "@cordon/shared";
+import { cordonChain } from "@cordon/shared";
 import type { ReactNode } from "react";
 import { defineChain, type EIP1193Provider } from "viem";
 import {
@@ -17,12 +17,12 @@ import { signMessage } from "wagmi/actions";
 
 import { chainId, env } from "./env";
 
-export const robinhood = defineChain(robinhoodChain(env.rpcUrl, chainId));
+export const network = defineChain(cordonChain(env.rpcUrl, chainId));
 
 export const wagmiConfig = createConfig({
-  chains: [robinhood],
+  chains: [network],
   connectors: [injected()],
-  transports: { [robinhood.id]: http(env.rpcUrl) },
+  transports: { [network.id]: http(env.rpcUrl) },
 });
 
 export function WalletProvider({ children }: { children: ReactNode }) {

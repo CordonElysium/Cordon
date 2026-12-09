@@ -72,7 +72,7 @@ mock.module("./env", () => ({
 }));
 mock.module("./trpc", () => ({ trpc }));
 mock.module("./wallet", () => ({
-  robinhood: { id: 4663 },
+  network: { id: 4663 },
   wagmiConfig: {},
   signWithWallet: async () => `0x${"5a".repeat(65)}`,
 }));

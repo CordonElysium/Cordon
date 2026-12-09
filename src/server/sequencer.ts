@@ -32,7 +32,7 @@ import {
   type Note,
   type Order,
 } from "@cordon/sdk";
-import { dvpSettlerAbi, priceOracleAbi, robinhoodChain } from "@cordon/shared";
+import { dvpSettlerAbi, priceOracleAbi, cordonChain } from "@cordon/shared";
 import { createClient, type SupabaseClient } from "@supabase/supabase-js";
 import { createWalletClient, hexToBytes, http, parseEventLogs, type Address } from "viem";
 import { nonceManager, privateKeyToAccount } from "viem/accounts";
@@ -224,7 +224,7 @@ export async function runBatch(origin: string) {
       const oracleLeg = needsOracle(p.kind);
       return { asset: asAddress(p.asset), kind: Number(p.kind), roundId: oracleLeg ? rounds.get(p.asset)!.roundId : 0n, quote: oracleLeg ? 0n : p.price };
     });
-    const chain = robinhoodChain(e.RPC_URL_4663 ?? e.VITE_RPC_URL_4663, Number((deployment as { chainId?: number }).chainId ?? 4663));
+    const chain = cordonChain(e.RPC_URL_4663 ?? e.VITE_RPC_URL_4663, Number((deployment as { chainId?: number }).chainId ?? 4663));
     const wallet = createWalletClient({
       chain,
       account: privateKeyToAccount(e.SEQUENCER_PRIVATE_KEY as `0x${string}`, { nonceManager }),

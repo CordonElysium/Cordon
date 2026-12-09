@@ -30,7 +30,7 @@ import {
   wipe,
   type Order,
 } from "@cordon/sdk";
-import { dvpSettlerAbi, priceOracleAbi, robinhoodChain } from "@cordon/shared";
+import { dvpSettlerAbi, priceOracleAbi, cordonChain } from "@cordon/shared";
 import { readFile } from "node:fs/promises";
 import { createServer, type IncomingMessage, type ServerResponse } from "node:http";
 import { join } from "node:path";
@@ -47,7 +47,7 @@ const MAX_PENDING = 2_000;
 
 /** The chain clients the sequencer reads prices with and submits batches from. */
 export const chainClients = (rpc: string, key: Hex) => {
-  const chain = robinhoodChain(rpc, Number(process.env.CHAIN_ID ?? 4663));
+  const chain = cordonChain(rpc, Number(process.env.CHAIN_ID ?? 4663));
   return {
     client: createPublicClient({ chain, transport: http(rpc) }),
     wallet: createWalletClient({ chain, account: privateKeyToAccount(key), transport: http(rpc) }),

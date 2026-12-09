@@ -1,5 +1,5 @@
 /// <reference types="node" />
-import { robinhoodChain } from "@cordon/shared";
+import { cordonChain } from "@cordon/shared";
 import { createPublicClient, http, type Address } from "viem";
 
 /** Deployed addresses (packages/shared/deployments/<chainId>.json) from CORDON_DEPLOYMENT. */
@@ -22,7 +22,7 @@ export function chainEnv() {
   const deployment = JSON.parse(raw) as Deployment & { chainId?: number };
   return {
     deployment,
-    client: createPublicClient({ chain: robinhoodChain(rpc, Number(deployment.chainId ?? 4663)), transport: http(rpc) }),
+    client: createPublicClient({ chain: cordonChain(rpc, Number(deployment.chainId ?? 4663)), transport: http(rpc) }),
     sequencerUrl: e.SEQUENCER_URL,
   };
 }

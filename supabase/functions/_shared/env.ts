@@ -31,11 +31,25 @@ export const need = (k: string) => {
 /** CORDON_DEPLOYMENT holds packages/shared/deployments/<chainId>.json. */
 export const deployment = (): Deployment => JSON.parse(need("CORDON_DEPLOYMENT"));
 
+/** The networks Cordon deploys to (mirrors packages/shared/src/chain.ts). `lowGas` is the
+ *  monitor's floor for an operational key, about the same dollar cushion on each. */
+const NETWORKS: Record<number, { name: string; symbol: string; lowGas: bigint }> = {
+  4663: { name: "Robinhood Chain", symbol: "ETH", lowGas: 2_000_000_000_000_000n }, // 0.002 ETH
+  46630: { name: "Robinhood Chain Testnet", symbol: "ETH", lowGas: 2_000_000_000_000_000n },
+  99901: { name: "Elysium", symbol: "HYPE", lowGas: 250_000_000_000_000_000n }, // 0.25 HYPE
+  99801: { name: "Elysium Testnet", symbol: "HYPE", lowGas: 250_000_000_000_000_000n },
+};
+const chainId = Number(JSON.parse(Deno.env.get("CORDON_DEPLOYMENT") ?? "{}").chainId ?? 4663);
+const network = NETWORKS[chainId] ?? NETWORKS[4663];
+
+/** Gas balance below which the monitor alerts, in the chain's native coin (18 decimals). */
+export const LOW_GAS = network.lowGas;
+
 /** The configured chain (id from CORDON_DEPLOYMENT, default 4663). */
 export const chain = defineChain({
-  id: Number(JSON.parse(Deno.env.get("CORDON_DEPLOYMENT") ?? "{}").chainId ?? 4663),
-  name: "Robinhood Chain",
-  nativeCurrency: { name: "Ether", symbol: "ETH", decimals: 18 },
+  id: chainId,
+  name: network.name,
+  nativeCurrency: { name: network.symbol, symbol: network.symbol, decimals: 18 },
   rpcUrls: { default: { http: [] } },
 });
 
