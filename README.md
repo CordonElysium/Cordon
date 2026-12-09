@@ -1,5 +1,5 @@
 <p align="center">
-  <img src="public/brand/cordon-banner-3x1-v2.png" alt="Cordon — Confidential asset servicing" width="100%">
+  <img src="public/brand/cordon-banner-animated.svg" alt="Cordon — Confidential asset servicing" width="100%">
 </p>
 
 <p align="center">
