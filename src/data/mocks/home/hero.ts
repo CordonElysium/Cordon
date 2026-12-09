@@ -3,7 +3,7 @@ export const heroMock = {
   chip: "confidential asset servicing",
   title: { before: "Your assets. Your ", accent: "rights", after: "." },
   subhead:
-    "Split rights, secure claims, and settle atomically. Confidential asset servicing on Robinhood Chain.",
+    "Split rights, secure claims, and settle atomically. Confidential asset servicing on Elysium.",
   actions: {
     primary: { label: "Open app", href: "/dashboard" },
     secondary: { label: "Explore the protocol", href: "#product" },
