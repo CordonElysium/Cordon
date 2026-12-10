@@ -92,7 +92,9 @@ export const serveWorker = (run: () => Promise<unknown>) =>
     try {
       return Response.json({ ok: true, result: await run() });
     } catch (e) {
-      console.error(e);
-      return Response.json({ ok: false, error: String(e) }, { status: 500 });
+      // Errors can carry RPC URLs with API keys, and anyone holding the anon key can call a
+      // worker: the details go only to the function logs, URLs (any scheme) redacted.
+      console.error(String(e).replace(/[a-z][a-z0-9+.-]*:\/\/[^\s"'<>]*/gi, "<url>"));
+      return Response.json({ ok: false, error: "internal error" }, { status: 500 });
     }
   });

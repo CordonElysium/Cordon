@@ -31,13 +31,15 @@ Deno.test("clients come from their own secrets, keeper and relayer keys stay apa
   clearSecrets();
 });
 
-Deno.test("serveWorker answers ok with the result, or 500 with the error", async () => {
+Deno.test("serveWorker answers ok with the result, or 500 without the error's details", async () => {
   const quiet = console.error;
-  console.error = () => {};
+  const logged: string[] = [];
+  console.error = (m: string) => logged.push(m);
   serveWorker(() => Promise.resolve({ n: 1 }));
-  serveWorker(() => Promise.reject(new Error("boom")));
+  serveWorker(() => Promise.reject(new Error("boom at WSS://rpc.example/KEY and https://x.io/k?a=1")));
   const [ok, bad] = served.slice(-2);
   eq(await body(ok(new Request("http://x"))), { status: 200, json: { ok: true, result: { n: 1 } } });
-  eq(await body(bad(new Request("http://x"))), { status: 500, json: { ok: false, error: "Error: boom" } });
+  eq(await body(bad(new Request("http://x"))), { status: 500, json: { ok: false, error: "internal error" } });
+  eq(logged, ["Error: boom at <url> and <url>"]);
   console.error = quiet;
 });
