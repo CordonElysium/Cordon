@@ -1,11 +1,11 @@
-// elysium-relay: every 10 minutes, for each xStock listed on Elysium, sends the HyperCore
+// elysium-relay: every 30 minutes, for each xStock listed on Elysium, sends the HyperCore
 // oracle price from HyperEVM (ElysiumRelay.pushPrice) and, when the Elysium MirrorXStock no
 // longer matches the xStock's multiplier schedule, the schedule (pushMultiplier). The relay
 // is permissionless; this key only pays HyperEVM gas plus the retryable tickets. A stalled
 // relay shows up in the monitor as a stale oracle feed on Elysium.
 // Env: ELYSIUM_RELAYS (packages/shared/deployments/99901.mirrors.json), HYPEREVM_RPC_URL,
-// HYPEREVM_RELAY_KEY, and RPC_URL_4663 pointing at Elysium. It does nothing without
-// ELYSIUM_RELAYS or on a deployment that is not Elysium (CORDON_DEPLOYMENT chainId 99901).
+// HYPEREVM_RELAY_KEY and ELYSIUM_RPC_URL. It reads Elysium through its own RPC, so it runs
+// beside whichever deployment the backend serves; without ELYSIUM_RELAYS it does nothing.
 import {
   createPublicClient,
   createWalletClient,
@@ -14,7 +14,7 @@ import {
   type Address,
 } from "npm:viem@2.56.9";
 import { nonceManager, privateKeyToAccount } from "npm:viem@2.56.9/accounts";
-import { chain, db, need, publicClient, serveWorker } from "../_shared/env.ts";
+import { db, need, serveWorker } from "../_shared/env.ts";
 
 export const relayAbi = parseAbi([
   "function xStock() view returns (address)",
@@ -37,8 +37,10 @@ export const inboxAbi = parseAbi([
   "function calculateRetryableSubmissionFee(uint256 dataLength, uint256 baseFee) view returns (uint256)",
 ]);
 
-/** Elysium gas for the receiving call: MirrorXStock.sync writes 4 slots, MirrorFeed.push 2. */
-export const GAS_LIMIT = 200_000n;
+/** Elysium gas for the delivered call. Measured on mainnet 2026-12-10: a first
+ *  MirrorXStock.sync used 112,931 and a MirrorFeed.push 95,740; 150k leaves a third spare.
+ *  Unused gas is refunded to the relay key on Elysium. */
+export const GAS_LIMIT = 150_000n;
 /** Most one ticket may cost (0.01 HYPE; a normal one is well under 0.0001). A fee spike
  *  above it fails that push instead of draining the key. */
 export const MAX_TICKET_VALUE = 10n ** 16n;
@@ -149,15 +151,14 @@ export async function run(
 serveWorker(async () => {
   const raw = Deno.env.get("ELYSIUM_RELAYS");
   if (!raw) return { skipped: "ELYSIUM_RELAYS unset" };
-  if (chain.id !== 99901) return { skipped: `deployment is chain ${chain.id}, not Elysium` };
   // Workers are reachable with the public anon key and every run spends HYPE: one run per
   // cron window, whoever calls.
   const { data: allowed, error } = await db().rpc("rate_take", {
     key: "worker:elysium-relay",
     max_count: 1,
-    window_seconds: 540,
+    window_seconds: 1740,
   });
-  if (error || allowed !== true) return { skipped: "ran in the last 9 minutes" };
+  if (error || allowed !== true) return { skipped: "ran in the last 29 minutes" };
   const transport = http(need("HYPEREVM_RPC_URL"));
   const hyperChain = {
     id: 999,
@@ -171,5 +172,6 @@ serveWorker(async () => {
     account: privateKeyToAccount(need("HYPEREVM_RELAY_KEY") as `0x${string}`, { nonceManager }),
     transport,
   });
-  return run(JSON.parse(raw), hyper as never, publicClient() as never, wallet as never);
+  const elysium = createPublicClient({ transport: http(need("ELYSIUM_RPC_URL")) });
+  return run(JSON.parse(raw), hyper as never, elysium as never, wallet as never);
 });
