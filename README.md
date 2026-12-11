@@ -30,11 +30,12 @@ Every note spend carries a zero-knowledge proof (Noir circuits, UltraHonk) that 
 verified on-chain. The pool itself is immutable and has no owner, and withdrawals can never
 be paused.
 
-> **Status:** the Elysium (99901) deployment is built and tested but **not deployed yet**.
-> The same contracts are live on Robinhood Chain mainnet (4663) at
-> [usecordon.tech](https://usecordon.tech), owned by a 2-of-3 Safe through a 24-hour
-> timelock (addresses [below](#deployed-addresses)). NAV vaults are off and $CRDN is not
-> launched. Not audited by a third party; see [Security](#security).
+> **Status:** live on Elysium (chain ID 99901) at [usecordon.tech](https://usecordon.tech)
+> since 11 December 2026, with the NVDA, MU and SKHY xStocks listed and priced from the
+> HyperCore oracle. Owned by a 2-of-3 Safe through a 24-hour timelock (addresses
+> [below](#deployed-addresses)). The earlier Robinhood Chain (4663) deployment stays on-chain
+> at the same addresses. NAV vaults are off and $CRDN is not launched. Not audited by a third
+> party; see [Security](#security).
 
 ## Features
 
@@ -187,32 +188,45 @@ CI (`.github/workflows/ci.yml`) runs on every push:
 
 ### Deployed addresses
 
-Elysium addresses will be listed here once deployed. Live today on Robinhood Chain
-mainnet (chain ID 4663). Manifests:
-[`packages/shared/deployments/4663.json`](packages/shared/deployments/4663.json) (core) and
-[`4663.listing.json`](packages/shared/deployments/4663.listing.json) (the 35 `PerShareFeed`
-adapters and the listing batch). Every contract (the 46 core deployments, including the
-verifier libraries, and the 35 adapters) is source-verified on [Sourcify](https://sourcify.dev),
-and its on-chain code matches a build of release `v0.2.0` (identical `contracts/src` in later
-releases), all but the compiler's metadata hash, which depends on the build environment.
-`CrdnStaking` is not deployed. `PostDeployCheck.s.sol` verifies the live configuration.
+The core contracts have the same addresses on Elysium (chain ID 99901, live) and Robinhood
+Chain mainnet (chain ID 4663). Manifests:
+[`99901.json`](packages/shared/deployments/99901.json) (core),
+[`99901.relays.json`](packages/shared/deployments/99901.relays.json) and
+[`99901.mirrors.json`](packages/shared/deployments/99901.mirrors.json) (xStocks), and
+[`99901.listing.json`](packages/shared/deployments/99901.listing.json) (the listing batch the
+Safe executed through the timelock); for Robinhood Chain,
+[`4663.json`](packages/shared/deployments/4663.json) and
+[`4663.listing.json`](packages/shared/deployments/4663.listing.json). Every Elysium and
+HyperEVM contract (the 46 core deployments, including the verifier libraries, the three relays,
+wrappers and feeds) is source-verified on [Sourcify](https://sourcify.dev), as are the
+Robinhood Chain deployments. `CrdnStaking` is not deployed. `PostDeployCheck.s.sol` verifies
+the live configuration.
 
 | Contract | Address |
 | --- | --- |
-| CordonPool | [`0x12771a4430fcc9602974440Ddda79ef6251e156E`](https://robinhoodchain.blockscout.com/address/0x12771a4430fcc9602974440Ddda79ef6251e156E) · [source](https://repo.sourcify.dev/4663/0x12771a4430fcc9602974440Ddda79ef6251e156E) |
-| CordonControl | [`0x5BddEdad114541F88D04c7Aced5C0Aaa5cfbFA81`](https://robinhoodchain.blockscout.com/address/0x5BddEdad114541F88D04c7Aced5C0Aaa5cfbFA81) · [source](https://repo.sourcify.dev/4663/0x5BddEdad114541F88D04c7Aced5C0Aaa5cfbFA81) |
-| TimelockController (24h, Safe-only roles) | [`0xe1C26dC0078f43Cfd58C4e25D60D2d644e58af2e`](https://robinhoodchain.blockscout.com/address/0xe1C26dC0078f43Cfd58C4e25D60D2d644e58af2e) · [source](https://repo.sourcify.dev/4663/0xe1C26dC0078f43Cfd58C4e25D60D2d644e58af2e) |
-| Safe (2-of-3) | [`0x7854512d922af91A3D16881e8f88144081c680d6`](https://robinhoodchain.blockscout.com/address/0x7854512d922af91A3D16881e8f88144081c680d6) |
-| AssetGate | [`0xd77D3aFB2FfdFC40D3BCf3Af00E356c813429E9E`](https://robinhoodchain.blockscout.com/address/0xd77D3aFB2FfdFC40D3BCf3Af00E356c813429E9E) · [source](https://repo.sourcify.dev/4663/0xd77D3aFB2FfdFC40D3BCf3Af00E356c813429E9E) |
-| PriceOracle | [`0xB8e79eb41D91A8e4dBD8669c1A2E27b03bDE4e45`](https://robinhoodchain.blockscout.com/address/0xB8e79eb41D91A8e4dBD8669c1A2E27b03bDE4e45) · [source](https://repo.sourcify.dev/4663/0xB8e79eb41D91A8e4dBD8669c1A2E27b03bDE4e45) |
-| BundleVerifier | [`0x6219305cD85B6C53ad8e5D95720B5Ff3166B67a7`](https://robinhoodchain.blockscout.com/address/0x6219305cD85B6C53ad8e5D95720B5Ff3166B67a7) · [source](https://repo.sourcify.dev/4663/0x6219305cD85B6C53ad8e5D95720B5Ff3166B67a7) |
-| ActionEngine | [`0x6A2f034420FDFD49a0C412167678006c266b711a`](https://robinhoodchain.blockscout.com/address/0x6A2f034420FDFD49a0C412167678006c266b711a) · [source](https://repo.sourcify.dev/4663/0x6A2f034420FDFD49a0C412167678006c266b711a) |
-| DvPSettler | [`0x4eAA1eEb084fDcA4F3B270F8E7ceDB23da94cA5B`](https://robinhoodchain.blockscout.com/address/0x4eAA1eEb084fDcA4F3B270F8E7ceDB23da94cA5B) · [source](https://repo.sourcify.dev/4663/0x4eAA1eEb084fDcA4F3B270F8E7ceDB23da94cA5B) |
-| EncumbranceRegistry | [`0x8090e68bedAddBb2355C53E2E2A9C5495b715d4b`](https://robinhoodchain.blockscout.com/address/0x8090e68bedAddBb2355C53E2E2A9C5495b715d4b) · [source](https://repo.sourcify.dev/4663/0x8090e68bedAddBb2355C53E2E2A9C5495b715d4b) |
-| SolvencyVerifier | [`0x207bf787AcB6BA8975c856A485E351eDdf706889`](https://robinhoodchain.blockscout.com/address/0x207bf787AcB6BA8975c856A485E351eDdf706889) · [source](https://repo.sourcify.dev/4663/0x207bf787AcB6BA8975c856A485E351eDdf706889) |
-| NavAttestor (no vaults registered) | [`0x567b9049Fe583C437036114c27B5515eD146FCc9`](https://robinhoodchain.blockscout.com/address/0x567b9049Fe583C437036114c27B5515eD146FCc9) · [source](https://repo.sourcify.dev/4663/0x567b9049Fe583C437036114c27B5515eD146FCc9) |
-| ScreeningGate | [`0x5F4e1500d8699CF50b1EDc2DEBF63970f3F212b5`](https://robinhoodchain.blockscout.com/address/0x5F4e1500d8699CF50b1EDc2DEBF63970f3F212b5) · [source](https://repo.sourcify.dev/4663/0x5F4e1500d8699CF50b1EDc2DEBF63970f3F212b5) |
-| Poseidon2 | [`0x1901846B3da7Ad39aD8515CD462a7Ec88AE59C39`](https://robinhoodchain.blockscout.com/address/0x1901846B3da7Ad39aD8515CD462a7Ec88AE59C39) · [source](https://repo.sourcify.dev/4663/0x1901846B3da7Ad39aD8515CD462a7Ec88AE59C39) |
+| CordonPool | `0x12771a4430fcc9602974440Ddda79ef6251e156E` · [source](https://repo.sourcify.dev/99901/0x12771a4430fcc9602974440Ddda79ef6251e156E) · [Robinhood Chain](https://robinhoodchain.blockscout.com/address/0x12771a4430fcc9602974440Ddda79ef6251e156E) |
+| CordonControl | `0x5BddEdad114541F88D04c7Aced5C0Aaa5cfbFA81` · [source](https://repo.sourcify.dev/99901/0x5BddEdad114541F88D04c7Aced5C0Aaa5cfbFA81) · [Robinhood Chain](https://robinhoodchain.blockscout.com/address/0x5BddEdad114541F88D04c7Aced5C0Aaa5cfbFA81) |
+| TimelockController (24h, Safe-only roles) | `0xe1C26dC0078f43Cfd58C4e25D60D2d644e58af2e` · [source](https://repo.sourcify.dev/99901/0xe1C26dC0078f43Cfd58C4e25D60D2d644e58af2e) · [Robinhood Chain](https://robinhoodchain.blockscout.com/address/0xe1C26dC0078f43Cfd58C4e25D60D2d644e58af2e) |
+| Safe (2-of-3) | `0x7854512d922af91A3D16881e8f88144081c680d6` · [Robinhood Chain](https://robinhoodchain.blockscout.com/address/0x7854512d922af91A3D16881e8f88144081c680d6) |
+| AssetGate | `0xd77D3aFB2FfdFC40D3BCf3Af00E356c813429E9E` · [source](https://repo.sourcify.dev/99901/0xd77D3aFB2FfdFC40D3BCf3Af00E356c813429E9E) · [Robinhood Chain](https://robinhoodchain.blockscout.com/address/0xd77D3aFB2FfdFC40D3BCf3Af00E356c813429E9E) |
+| PriceOracle | `0xB8e79eb41D91A8e4dBD8669c1A2E27b03bDE4e45` · [source](https://repo.sourcify.dev/99901/0xB8e79eb41D91A8e4dBD8669c1A2E27b03bDE4e45) · [Robinhood Chain](https://robinhoodchain.blockscout.com/address/0xB8e79eb41D91A8e4dBD8669c1A2E27b03bDE4e45) |
+| BundleVerifier | `0x6219305cD85B6C53ad8e5D95720B5Ff3166B67a7` · [source](https://repo.sourcify.dev/99901/0x6219305cD85B6C53ad8e5D95720B5Ff3166B67a7) · [Robinhood Chain](https://robinhoodchain.blockscout.com/address/0x6219305cD85B6C53ad8e5D95720B5Ff3166B67a7) |
+| ActionEngine | `0x6A2f034420FDFD49a0C412167678006c266b711a` · [source](https://repo.sourcify.dev/99901/0x6A2f034420FDFD49a0C412167678006c266b711a) · [Robinhood Chain](https://robinhoodchain.blockscout.com/address/0x6A2f034420FDFD49a0C412167678006c266b711a) |
+| DvPSettler | `0x4eAA1eEb084fDcA4F3B270F8E7ceDB23da94cA5B` · [source](https://repo.sourcify.dev/99901/0x4eAA1eEb084fDcA4F3B270F8E7ceDB23da94cA5B) · [Robinhood Chain](https://robinhoodchain.blockscout.com/address/0x4eAA1eEb084fDcA4F3B270F8E7ceDB23da94cA5B) |
+| EncumbranceRegistry | `0x8090e68bedAddBb2355C53E2E2A9C5495b715d4b` · [source](https://repo.sourcify.dev/99901/0x8090e68bedAddBb2355C53E2E2A9C5495b715d4b) · [Robinhood Chain](https://robinhoodchain.blockscout.com/address/0x8090e68bedAddBb2355C53E2E2A9C5495b715d4b) |
+| SolvencyVerifier | `0x207bf787AcB6BA8975c856A485E351eDdf706889` · [source](https://repo.sourcify.dev/99901/0x207bf787AcB6BA8975c856A485E351eDdf706889) · [Robinhood Chain](https://robinhoodchain.blockscout.com/address/0x207bf787AcB6BA8975c856A485E351eDdf706889) |
+| NavAttestor (no vaults registered) | `0x567b9049Fe583C437036114c27B5515eD146FCc9` · [source](https://repo.sourcify.dev/99901/0x567b9049Fe583C437036114c27B5515eD146FCc9) · [Robinhood Chain](https://robinhoodchain.blockscout.com/address/0x567b9049Fe583C437036114c27B5515eD146FCc9) |
+| ScreeningGate | `0x5F4e1500d8699CF50b1EDc2DEBF63970f3F212b5` · [source](https://repo.sourcify.dev/99901/0x5F4e1500d8699CF50b1EDc2DEBF63970f3F212b5) · [Robinhood Chain](https://robinhoodchain.blockscout.com/address/0x5F4e1500d8699CF50b1EDc2DEBF63970f3F212b5) |
+| Poseidon2 | `0x1901846B3da7Ad39aD8515CD462a7Ec88AE59C39` · [source](https://repo.sourcify.dev/99901/0x1901846B3da7Ad39aD8515CD462a7Ec88AE59C39) · [Robinhood Chain](https://robinhoodchain.blockscout.com/address/0x1901846B3da7Ad39aD8515CD462a7Ec88AE59C39) |
+
+xStocks on Elysium: the relay on HyperEVM (chain ID 999) reads the xStock and the HyperCore
+oracle and sends both to Elysium, where the ERC-8056 wrapper and its price feed receive them.
+
+| xStock | Relay (HyperEVM) | Wrapper (Elysium) | Price feed (Elysium) |
+| --- | --- | --- | --- |
+| NVDA | [`0x7137…8982`](https://repo.sourcify.dev/999/0x713725DC5B2Da050Aa3E62ebA3a5b8A097548982) | [`0xd3D0…cdD0`](https://repo.sourcify.dev/99901/0xd3D054feE992c562778E7b7123cFE685327fcdD0) | [`0xb0d5…140B`](https://repo.sourcify.dev/99901/0xb0d563dDDb3B0D7b3574DC92668CE2dd867b140B) |
+| MU | [`0xf602…4c29`](https://repo.sourcify.dev/999/0xf60279d9f7600c98625E8868b6F3584bFd764c29) | [`0xaaed…965F`](https://repo.sourcify.dev/99901/0xaaedC9aef75D499A5841246Cb15133b9E343965F) | [`0xe843…1238`](https://repo.sourcify.dev/99901/0xe843f82a5Be341Ac06a32557c0aEA89Bb4991238) |
+| SKHY | [`0x5e81…06f2`](https://repo.sourcify.dev/999/0x5e815826e9aA86f538D971d75dF13509241706f2) | [`0xFeC1…Bb27`](https://repo.sourcify.dev/99901/0xFeC1Db2C1f6D343bABEc820F4856E9b05d28Bb27) | [`0x8553…8d97`](https://repo.sourcify.dev/99901/0x855396CA1fAc41412AC662bB18E4aF3ec8318d97) |
 
 ## Security
 
